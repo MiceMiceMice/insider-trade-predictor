@@ -20,8 +20,9 @@ def get_prices(Tick, date_for):
 
 
 #print(get_prices("AAPL", "20230112"))
+for _ in range(20):
+    print(get_prices(firstRow["ticker"].iloc[0], firstRow["trade_date"].iloc[0]))
 
-print(get_prices(firstRow["ticker"].iloc[0], firstRow["trade_date"].iloc[0]))
 
 
 

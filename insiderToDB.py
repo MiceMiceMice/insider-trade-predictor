@@ -3,6 +3,7 @@ import sqlite3
 
 
 connection = sqlite3.connect('dataForTrade.db')
+cur = connection.cursor()
 
 #reads the text files and puts them in a pandas dataframe
 df = pd.read_csv(
@@ -17,9 +18,18 @@ buys["filing_date"] = buys["filing_date"].str.replace("-", "")
 buys["trade_date"] = buys["trade_date"].str.replace("-", "")
 
 
-buys.to_sql("insiderBuys", connection, if_exists="replace", index=False)
+
+buys.sort_values(by="filing_date").to_sql("insiderBuys", connection, if_exists="replace", index=False)
 #turns them into a table 
 
+#checks if the stocks from insiderBuys are in the stock price tables
+#stock price tables doesn't contain prices for companies that went bankrupt n etc
+query2 = "DELETE FROM insiderBuys WHERE insiderBuys.ticker NOT IN ( SELECT DISTINCT Ticker FROM StockPrices)"
+cur.execute(query2)
+connection.commit()
+
+
 print("all done")
+cur.close()
 connection.close()
 
