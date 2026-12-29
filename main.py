@@ -4,8 +4,7 @@ import time
 
 connection = sqlite3.connect('dataForTrade.db')
 
-firstRow = pd.read_sql("SELECT ticker, trade_date, filing_date FROM insiderBuys ORDER BY RANDOM() LIMIT 1;", connection)
-print(firstRow)
+
 
 
 #function that takes the ticker and date and gives out the exact price
@@ -20,7 +19,11 @@ def get_prices(Tick, date_for):
 
 
 #print(get_prices("AAPL", "20230112"))
-for _ in range(20):
+for _ in range(5):
+    firstRow = pd.read_sql("SELECT ticker, trade_date, filing_date FROM insiderBuys ORDER BY RANDOM() LIMIT 1;", connection)
+
+    print(firstRow["ticker"].iloc[0])
+    print(firstRow["trade_date"].iloc[0])
     print(get_prices(firstRow["ticker"].iloc[0], firstRow["trade_date"].iloc[0]))
 
 

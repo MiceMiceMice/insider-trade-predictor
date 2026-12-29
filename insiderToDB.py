@@ -28,6 +28,49 @@ query2 = "DELETE FROM insiderBuys WHERE insiderBuys.ticker NOT IN ( SELECT DISTI
 cur.execute(query2)
 connection.commit()
 
+#makes everything into one table so its easier for the tree model
+def combine_tables():
+    query = """
+        SELECT filing_date,
+        trade_date,
+        StockPrices.ticker,
+        company,
+        Low,
+        Close AS trade_close_price,
+        Vol,
+        role,
+        value_usd,
+        shares,
+        shares_owned_after,
+        insider_cik,
+        (SELECT Close 
+        FROM StockPrices 
+        WHERE filing_date = Date AND insiderBuys.ticker = StockPrices.Ticker
+        LIMIT 1
+        ) AS filing_close_price,
+        (SELECT Close
+        FROM StockPrices 
+        WHERE insiderBuys.ticker = StockPrices.Ticker 
+        AND Date >= CAST(REPLACE(date(
+            substr(CAST(filing_date AS TEXT), 1, 4) || '-' ||
+            substr(CAST(filing_date AS TEXT), 5, 2) || '-' ||
+            substr(CAST(filing_date AS TEXT), 7, 2),
+            '+14 days'
+            ), '-', '') AS INTEGER )
+            ORDER BY Date ASC
+            LIMIT 1
+        ) AS two_weeks_price
+        FROM insiderBuys 
+        INNER JOIN StockPrices ON insiderBuys.ticker = StockPrices.Ticker 
+        AND trade_date = Date 
+        WHERE filing_date < 20240000
+    """
+    df = pd.read_sql_query(query, connection)
+    print(df.sample(n=5))
+    print(df.info())
+
+
+combine_tables()
 
 print("all done")
 cur.close()

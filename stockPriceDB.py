@@ -28,5 +28,6 @@ cursor = connection.cursor()
 cursor.execute("CREATE INDEX IF NOT EXISTS idxStocksD ON StockPrices (Ticker, Date)")
 
 
+
 connection.close()
 print("Everything is done")
