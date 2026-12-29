@@ -28,7 +28,7 @@ query2 = "DELETE FROM insiderBuys WHERE insiderBuys.ticker NOT IN ( SELECT DISTI
 cur.execute(query2)
 connection.commit()
 
-#makes everything into one table so its easier for the tree model
+#makes everything into one table so its easier for the tree model. soo messy and nothing makes sense
 def combine_tables():
     query = """
         SELECT filing_date,
@@ -45,7 +45,8 @@ def combine_tables():
         insider_cik,
         (SELECT Close 
         FROM StockPrices 
-        WHERE filing_date = Date AND insiderBuys.ticker = StockPrices.Ticker
+        WHERE filing_date >= Date AND insiderBuys.ticker = StockPrices.Ticker
+        ORDER BY Date DESC
         LIMIT 1
         ) AS filing_close_price,
         (SELECT Close
@@ -59,18 +60,35 @@ def combine_tables():
             ), '-', '') AS INTEGER )
             ORDER BY Date ASC
             LIMIT 1
-        ) AS two_weeks_price
+        ) AS two_weeks_price,
+        (SELECT CLOSE
+        FROM StockPrices
+        WHERE filing_date >= Date AND StockPrices.Ticker = 'SPY.US'
+        ORDER BY Date DESC
+        LIMIT 1
+        ) AS filing_SPY_price,
+        (SELECT CLOSE 
+        FROM StockPrices
+        WHERE StockPrices.Ticker = 'SPY.US'
+        AND Date >= CAST(REPLACE(date(
+            substr(CAST(filing_date AS TEXT), 1, 4) || '-' ||
+            substr(CAST(filing_date AS TEXT), 5, 2) || '-' ||
+            substr(CAST(filing_date AS TEXT), 7, 2),
+            '+14 days'
+            ), '-', '') AS INTEGER )
+            ORDER BY Date ASC
+            LIMIT 1
+        ) AS two_weeks_SPY
         FROM insiderBuys 
         INNER JOIN StockPrices ON insiderBuys.ticker = StockPrices.Ticker 
         AND trade_date = Date 
-        WHERE filing_date < 20240000
     """
+    #Important life lesson learnt. should have kept the date format
     df = pd.read_sql_query(query, connection)
     print(df.sample(n=5))
     print(df.info())
+    df.to_sql("final_train_data", connection, if_exists="replace", index=False)
 
-
-combine_tables()
 
 print("all done")
 cur.close()

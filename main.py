@@ -27,6 +27,7 @@ for _ in range(5):
     print(get_prices(firstRow["ticker"].iloc[0], firstRow["trade_date"].iloc[0]))
 
 
-
+test_train = pd.read_sql("SELECT * FROM final_train_data ORDER BY RANDOM() LIMIT 1;", connection)
+print(test_train)
 
 connection.close()
